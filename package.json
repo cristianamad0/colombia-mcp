@@ -46,7 +46,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
+    "test": "npm run build && node --test dist/test/lib.test.js dist/test/server.test.js",
     "prepublishOnly": "npm test"
   },
   "dependencies": {

@@ -37,7 +37,7 @@ function data() {
   if (loaded) return loaded;
   // dist/src/lib/divipola.js → ../../../data/divipola.csv (package root)
   const file = fileURLToPath(new URL("../../../data/divipola.csv", import.meta.url));
-  const lines = readFileSync(file, "utf8").split("\n").filter((l) => l.trim() !== "");
+  const lines = readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.trim() !== "");
   if (!lines[0]?.startsWith("cod_mpio;")) throw new Error("Unexpected DIVIPOLA header");
   const departments = new Map<string, Department>();
   const municipalities: Municipality[] = [];

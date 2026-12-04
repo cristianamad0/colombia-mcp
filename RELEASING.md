@@ -30,7 +30,7 @@ La publicación la hace GitHub Actions (`.github/workflows/release.yml`) cuando 
 
 ## Publicar
 
-1. Cambia la versión en `package.json` (por ejemplo con `npm version patch --no-git-tag-version`) y anota los cambios en `CHANGELOG.md`.
+1. Cambia la versión en `package.json` (por ejemplo con `npm version patch --no-git-tag-version`) y en `server.json` (los dos campos `version`), y anota los cambios en `CHANGELOG.md`.
 2. Sube los cambios a `main` y espera a que el CI quede en verde.
 3. Crea y sube la etiqueta:
 
@@ -39,6 +39,6 @@ La publicación la hace GitHub Actions (`.github/workflows/release.yml`) cuando 
    git push origin v0.1.1
    ```
 
-El workflow prueba, compila y publica con *provenance*, que deja constancia pública de que el paquete salió de este repositorio.
+El workflow prueba, compila y publica en npm con *provenance*, que deja constancia pública de que el paquete salió de este repositorio. Después registra la versión en el [registro oficial de MCP](https://registry.modelcontextprotocol.io) con `server.json`, autenticado con GitHub (sin secrets).
 
 Una versión publicada en npm no se puede reemplazar: si algo sale mal, publica una versión nueva.

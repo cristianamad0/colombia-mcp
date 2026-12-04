@@ -1,12 +1,31 @@
 # Cómo publicar una versión en npm
 
-La publicación la hace GitHub Actions (`.github/workflows/release.yml`) cuando subes una etiqueta `vX.Y.Z`. Nunca guardes tokens en el repositorio.
+La publicación la hace GitHub Actions (`.github/workflows/release.yml`) cuando subes una etiqueta `vX.Y.Z`. Usa *trusted publishing* de npm: no hay ningún token guardado, ni en el repositorio ni en los secrets.
 
 ## Preparación (una sola vez)
 
 1. Crea una cuenta en [npmjs.com](https://www.npmjs.com) y activa la verificación en dos pasos.
-2. Crea un token: *Access Tokens* → *Generate New Token* → *Granular Access Token*, con permiso de lectura y escritura para publicar paquetes.
-3. En GitHub → *Settings* → *Secrets and variables* → *Actions* → *New repository secret*, guárdalo como `NPM_TOKEN`.
+2. Publica la primera versión desde tu computador (npm solo deja configurar trusted publishing en paquetes que ya existen):
+
+   ```bash
+   git clone https://github.com/cristianamad0/colombia-mcp
+   cd colombia-mcp
+   npm ci
+   npm login
+   npm publish --access public    # corre las pruebas antes de publicar
+   ```
+
+3. En npmjs.com → paquete `colombia-mcp` → *Settings* → *Trusted Publisher* → *GitHub Actions*:
+
+   | Campo | Valor |
+   | --- | --- |
+   | Organization or user | `cristianamad0` |
+   | Repository | `colombia-mcp` |
+   | Workflow filename | `release.yml` |
+   | Environment name | (vacío) |
+   | Allowed actions | marca **npm publish** |
+
+4. Opcional, pero recomendado: en *Settings* → *Publishing access*, elige que se exija 2FA y no se permitan tokens. Así solo este workflow puede publicar.
 
 ## Publicar
 
@@ -15,8 +34,8 @@ La publicación la hace GitHub Actions (`.github/workflows/release.yml`) cuando 
 3. Crea y sube la etiqueta:
 
    ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.1.1
+   git push origin v0.1.1
    ```
 
 El workflow prueba, compila y publica con *provenance*, que deja constancia pública de que el paquete salió de este repositorio.

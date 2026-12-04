@@ -1,0 +1,2 @@
+# Keep LF everywhere so the published package is the same from any OS.
+* text=auto eol=lf

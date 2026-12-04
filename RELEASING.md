@@ -11,6 +11,7 @@ La publicación la hace GitHub Actions (`.github/workflows/release.yml`) cuando 
    git clone https://github.com/cristianamad0/colombia-mcp
    cd colombia-mcp
    npm ci
+   npm run build                  # antes de publicar, para que npm encuentre el ejecutable
    npm login
    npm publish --access public    # corre las pruebas antes de publicar
    ```

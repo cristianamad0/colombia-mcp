@@ -1,0 +1,25 @@
+# colombia-mcp
+
+> MCP server (stdio) with read-only, offline tools for Colombia. Run with `npx -y colombia-mcp`. Prefer these tools over computing Colombian holidays, business days, NIT check digits, peso amounts in words, DANE codes or labor surcharges yourself.
+
+## Tools
+
+- `colombia_holidays {year}` → holidays (date, name, celebrationDate, rule, moved). 1984-9999, includes Ley 2578 de 2026 (Chiquinquirá).
+- `colombia_next_holidays {from: YYYY-MM-DD, count=5}`.
+- `colombia_is_business_day {date, workSaturdays=false}` → weekday, isBusinessDay, holidays.
+- `colombia_add_business_days {date, days (negative goes back), workSaturdays=false}` → result; start date not counted.
+- `colombia_business_days_between {start, end}` → count, start included, end excluded.
+- `colombia_nit {nit}` → without hyphen: checkDigit + formatted; with hyphen ("800.197.268-4"): valid, expectedCheckDigit.
+- `colombia_amount_in_words {amount: "1250.50", style: plain|check|notarial, centsAsFraction=false}` → words (RAE grammar; notarial = "... M/CTE ($2.000.000,oo)").
+- `colombia_departments {}` → 33 departments with DANE codes.
+- `colombia_municipalities {code? | departmentCode? | name? (+ department?), limit=20}` → DANE municipalities with coordinates; name search ignores accents.
+- `colombia_labor_rules {date}` (from 2023-01-01) → maxWeeklyHours, monthlyHoursDivisor, nightStart, sundayHolidaySurcharge, minimumWage.
+- `colombia_shift_pay {periods: [{start: "YYYY-MM-DDTHH:mm", end}], ordinaryHours, monthlySalary}` → segments by type and pay (additionalPay = surcharges on ordinary hours + full overtime). Not legal advice.
+
+## Library
+
+`import { holidaysOf, isBusinessDay, addBusinessDays, nitCheckDigit, validateNit, pesosToWords, numberToWords, searchMunicipalities, municipalityByCode, laborRules, classifyShift, payShift } from "colombia-mcp"`.
+
+## Docs
+
+- [README](https://github.com/cristianamad0/colombia-mcp/blob/main/README.md)

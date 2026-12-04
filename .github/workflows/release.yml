@@ -43,6 +43,16 @@ jobs:
           test "$(jq -r .version server.json)" = "$VERSION"
           test "$(jq -r '.packages[0].version' server.json)" = "$VERSION"
           test "$(jq -r .name server.json)" = "$(node -p "require('./package.json').mcpName")"
+      - name: Wait until npm serves the new version (the registry checks its mcpName)
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          EXPECTED=$(node -p "require('./package.json').mcpName")
+          for i in $(seq 1 40); do
+            GOT=$(npm view "colombia-mcp@$VERSION" mcpName 2>/dev/null || true)
+            if [ "$GOT" = "$EXPECTED" ]; then echo "npm serves $VERSION"; exit 0; fi
+            echo "waiting for npm ($i/40)..."; sleep 15
+          done
+          echo "npm did not serve colombia-mcp@$VERSION in 10 minutes"; exit 1
       - name: Publish to the MCP Registry
         run: |
           ./mcp-publisher login github-oidc

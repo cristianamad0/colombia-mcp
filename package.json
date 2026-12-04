@@ -1,6 +1,7 @@
 {
   "name": "colombia-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.cristianamad0/colombia-mcp",
   "description": "MCP server with Colombian developer tools: public holidays, business days, NIT check digit, amounts in words, DANE municipalities and labor surcharges.",
   "keywords": [
     "mcp",
@@ -54,7 +55,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^22.20.7",
-    "typescript": "^5.9.3"
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }

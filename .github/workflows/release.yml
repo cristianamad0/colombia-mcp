@@ -14,8 +14,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
@@ -32,3 +32,18 @@ jobs:
       # Build before publishing so npm sees the bin file (dist/src/index.js) when it reads package.json.
       - run: npm run build
       - run: npm publish --provenance --access public
+
+      # Official MCP Registry (registry.modelcontextprotocol.io). GitHub OIDC: no secret needed.
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - name: Check that server.json matches the tag
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          test "$(jq -r .version server.json)" = "$VERSION"
+          test "$(jq -r '.packages[0].version' server.json)" = "$VERSION"
+          test "$(jq -r .name server.json)" = "$(node -p "require('./package.json').mcpName")"
+      - name: Publish to the MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

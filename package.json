@@ -1,0 +1,60 @@
+{
+  "name": "colombia-mcp",
+  "version": "0.1.0",
+  "description": "MCP server with Colombian developer tools: public holidays, business days, NIT check digit, amounts in words, DANE municipalities and labor surcharges.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "colombia",
+    "festivos",
+    "dias-habiles",
+    "nit",
+    "dian",
+    "divipola",
+    "dane",
+    "recargos",
+    "valor-en-letras"
+  ],
+  "homepage": "https://github.com/cristianamad0/colombia-mcp#readme",
+  "bugs": "https://github.com/cristianamad0/colombia-mcp/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cristianamad0/colombia-mcp.git"
+  },
+  "license": "MIT",
+  "author": "Cristian Amado (https://github.com/cristianamad0)",
+  "type": "module",
+  "bin": {
+    "colombia-mcp": "dist/src/index.js"
+  },
+  "main": "dist/src/lib/index.js",
+  "types": "dist/src/lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/lib/index.d.ts",
+      "default": "./dist/src/lib/index.js"
+    }
+  },
+  "files": [
+    "dist/src",
+    "data",
+    "NOTICE",
+    "llms.txt"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

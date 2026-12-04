@@ -1,0 +1,15 @@
+colombia-mcp
+Copyright (c) 2026 Cristian Amado. Code licensed under the MIT License (see LICENSE).
+
+This product includes data from the Departamento Administrativo Nacional de
+Estadística (DANE), Colombia:
+
+  "DIVIPOLA- Códigos municipios"
+  https://www.datos.gov.co/d/gdxc-w37w
+  Rows updated 2025-01-24.
+  Licensed under Creative Commons Attribution-ShareAlike 4.0 International
+  (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+
+File: data/divipola.csv
+Changes: exported as semicolon-separated values; coordinates use a decimal point.
+The data file is distributed under CC BY-SA 4.0, not under the MIT License.

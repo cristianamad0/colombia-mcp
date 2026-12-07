@@ -42,3 +42,5 @@ La publicación la hace GitHub Actions (`.github/workflows/release.yml`) cuando 
 El workflow prueba, compila y publica en npm con *provenance*, que deja constancia pública de que el paquete salió de este repositorio. Después registra la versión en el [registro oficial de MCP](https://registry.modelcontextprotocol.io) con `server.json`, autenticado con GitHub (sin secrets).
 
 Una versión publicada en npm no se puede reemplazar: si algo sale mal, publica una versión nueva.
+
+Si el workflow *Release* no arranca al crear la etiqueta (a veces GitHub no lo dispara), entra a *Actions* → *Release* → *Run workflow*, elige la etiqueta en *Use workflow from* y dale *Run workflow*.

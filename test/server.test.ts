@@ -24,13 +24,19 @@ test("lists every tool as read-only", async () => {
     "colombia_add_business_days",
     "colombia_amount_in_words",
     "colombia_business_days_between",
+    "colombia_cufe",
+    "colombia_days360",
     "colombia_departments",
+    "colombia_dismissal_compensation",
     "colombia_holidays",
     "colombia_is_business_day",
     "colombia_labor_rules",
+    "colombia_minimum_wage",
     "colombia_municipalities",
     "colombia_next_holidays",
     "colombia_nit",
+    "colombia_payroll_provisions",
+    "colombia_settlement",
     "colombia_shift_pay",
   ]);
   for (const tool of tools) assert.equal(tool.annotations?.readOnlyHint, true, tool.name);
@@ -70,6 +76,51 @@ test("calls tools end to end", async () => {
     ),
   );
   assert.equal(shift.pay.additionalPay, 39603.8);
+
+  const invoice = JSON.parse(
+    text(
+      await client.callTool({
+        name: "colombia_cufe",
+        arguments: {
+          kind: "cufe",
+          number: "323200000129",
+          issueDate: "2019-01-16",
+          issueTime: "10:53:10",
+          subtotal: "1500000.00",
+          vat: "285000.00",
+          consumptionTax: 0,
+          icaTax: 0,
+          total: "1785000.00",
+          issuerNit: "700085371",
+          buyerId: "800199436",
+          environment: "1",
+          key: "693ff6f2a553c3646a063436fd4dd9ded0311471",
+        },
+      }),
+    ),
+  );
+  assert.equal(invoice.cufe.slice(0, 16), "8bb918b19ba22a69");
+  assert.ok(!JSON.stringify(invoice).includes("693ff6f2a553"), "the key is not echoed back");
+
+  const liquidacion = JSON.parse(
+    text(
+      await client.callTool({
+        name: "colombia_settlement",
+        arguments: {
+          hireDate: "2025-02-03",
+          endDate: "2026-09-15",
+          monthlySalary: 1750905,
+          vacationDaysTaken: 15,
+          unpaidSalarySince: "2026-09-01",
+          dismissedWithoutJustCause: { type: "indefinite" },
+        },
+      }),
+    ),
+  );
+  assert.equal(liquidacion.total, 5_970_010);
+
+  const wage = JSON.parse(text(await client.callTool({ name: "colombia_minimum_wage", arguments: { year: 2026 } })));
+  assert.equal(wage.transportAllowance, 249_095);
 
   const bad = await client.callTool({ name: "colombia_holidays", arguments: { year: 1900 } });
   assert.equal(bad.isError, true);

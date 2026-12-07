@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/cristianamad0/colombia-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/colombia-mcp/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/colombia-mcp)](https://www.npmjs.com/package/colombia-mcp)
 
-Servidor **MCP** (Model Context Protocol) con herramientas para Colombia. Sirve para que Claude u otro asistente de IA **consulte un dato exacto en vez de calcularlo de memoria**: festivos, días hábiles, dígito de verificación del NIT, valores en letras, municipios del DANE y recargos laborales.
+Servidor **MCP** (Model Context Protocol) con herramientas para Colombia. Sirve para que Claude u otro asistente de IA **consulte un dato exacto en vez de calcularlo de memoria**: festivos, días hábiles, dígito de verificación del NIT, valores en letras, municipios del DANE, recargos laborales, prestaciones sociales, liquidaciones y el CUFE de la factura electrónica.
 
 Así la respuesta es correcta y además más barata: una llamada a una herramienta cuesta muchos menos tokens que razonar un calendario de festivos o una liquidación paso a paso.
 
@@ -19,6 +19,12 @@ Así la respuesta es correcta y además más barata: una llamada a una herramien
 | `colombia_municipalities` | Municipios por código, por departamento o por nombre sin tildes. |
 | `colombia_labor_rules` | Jornada, divisor, hora nocturna y recargo dominical vigentes en una fecha. |
 | `colombia_shift_pay` | Clasifica un turno (diurno/nocturno, dominical, extra) y lo liquida. |
+| `colombia_settlement` | Liquidación del contrato: salario pendiente, cesantías, intereses, prima, vacaciones e indemnización, con la fórmula de cada línea. |
+| `colombia_dismissal_compensation` | Indemnización por despido sin justa causa (art. 64 CST) para contrato indefinido, fijo u obra o labor. |
+| `colombia_payroll_provisions` | Provisiones mensuales de cesantías, intereses, prima y vacaciones. |
+| `colombia_minimum_wage` | Salario mínimo y auxilio de transporte de un año (2018 a 2026) y sus topes. |
+| `colombia_days360` | Días entre dos fechas con meses de 30, como en la nómina. |
+| `colombia_cufe` | CUFE o CUDE de un documento electrónico, igual al anexo técnico de la DIAN. No devuelve la clave. |
 
 Todas son de solo lectura, funcionan sin internet y no guardan datos.
 
@@ -58,23 +64,28 @@ Cualquier cliente MCP que use stdio: el comando es `npx -y colombia-mcp`.
 - "¿Cuál es el DV del NIT 900123456?"
 - "Escribe $3.250.000 en letras para una promesa de compraventa."
 - "¿Cuánto se paga a alguien con salario mínimo que trabajó el domingo 2 de agosto de 2026 de 1 p. m. a 10 p. m.?"
+- "Liquida a una persona con salario de $2.500.000 que entró el 3 de febrero de 2025 y la despidieron sin justa causa el 15 de septiembre de 2026."
+- "¿Cuánto debo provisionar al mes por un trabajador con salario mínimo?"
+- "Calcula el CUFE de esta factura" (con los datos del XML y la clave técnica).
 
 ## También como librería
 
 ```js
-import { holidaysOf, nitCheckDigit, pesosToWords, searchMunicipalities } from "colombia-mcp";
+import { holidaysOf, nitCheckDigit, pesosToWords, settlement, cufe } from "colombia-mcp";
 
 pesosToWords("2500000");   // "dos millones quinientos mil pesos"
 nitCheckDigit("800197268"); // 4
+settlement({ hireDate: "2026-01-01", endDate: "2026-12-31", monthlySalary: "1750905" }).total;
 ```
 
 ## Para Java
 
-Las mismas reglas existen como librerías Java sin dependencias: [festivos-colombia](https://github.com/cristianamad0/festivos-colombia), [nit-colombia](https://github.com/cristianamad0/nit-colombia), [valor-en-letras](https://github.com/cristianamad0/valor-en-letras), [divipola-colombia](https://github.com/cristianamad0/divipola-colombia) y [recargos-colombia](https://github.com/cristianamad0/recargos-colombia).
+Las mismas reglas existen como librerías Java sin dependencias: [festivos-colombia](https://github.com/cristianamad0/festivos-colombia), [nit-colombia](https://github.com/cristianamad0/nit-colombia), [valor-en-letras](https://github.com/cristianamad0/valor-en-letras), [divipola-colombia](https://github.com/cristianamad0/divipola-colombia), [recargos-colombia](https://github.com/cristianamad0/recargos-colombia), [prestaciones-colombia](https://github.com/cristianamad0/prestaciones-colombia) y [cufe-colombia](https://github.com/cristianamad0/cufe-colombia). Las pruebas de este paquete usan los mismos casos que las de Java, y las dos versiones dan el mismo resultado en 4.000 liquidaciones al azar.
 
 ## Avisos
 
 - Los cálculos laborales no son asesoría legal.
+- El CUFE solo prueba que los datos no cambiaron; la factura es válida cuando la DIAN la valida. La clave técnica se usa en tu equipo y no sale en la respuesta.
 - Un DV de NIT correcto no prueba que el NIT exista en el RUT.
 
 ## Licencias

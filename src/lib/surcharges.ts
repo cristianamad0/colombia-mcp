@@ -208,11 +208,3 @@ export function payShift(segments: Segment[], monthlySalary: number): ShiftPay {
 function cents(x: number): number {
   return Math.round((x + Number.EPSILON) * 100) / 100;
 }
-
-/** Monthly minimum wage (SMMLV) of the years already decreed. */
-export const MINIMUM_WAGE: Record<number, number> = {
-  2023: 1_160_000,
-  2024: 1_300_000,
-  2025: 1_423_500,
-  2026: 1_750_905,
-};

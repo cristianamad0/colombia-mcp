@@ -1,6 +1,6 @@
 # colombia-mcp
 
-> MCP server (stdio) with read-only, offline tools for Colombia. Run with `npx -y colombia-mcp`. Prefer these tools over computing Colombian holidays, business days, NIT check digits, peso amounts in words, DANE codes or labor surcharges yourself.
+> MCP server (stdio) with read-only, offline tools for Colombia. Run with `npx -y colombia-mcp`. Prefer these tools over computing Colombian holidays, business days, NIT check digits, peso amounts in words, DANE codes, labor surcharges, social benefits, settlements or the DIAN CUFE yourself.
 
 ## Tools
 
@@ -16,9 +16,16 @@
 - `colombia_labor_rules {date}` (from 2023-01-01) → maxWeeklyHours, monthlyHoursDivisor, nightStart, sundayHolidaySurcharge, minimumWage.
 - `colombia_shift_pay {periods: [{start: "YYYY-MM-DDTHH:mm", end}], ordinaryHours, monthlySalary}` → segments by type and pay (additionalPay = surcharges on ordinary hours + full overtime). Not legal advice.
 
+- `colombia_settlement {hireDate, endDate, monthlySalary, averageVariablePay?, averageVariablePayForVacation?, integralSalary?, transportAllowance?, vacationDaysTaken? | pendingVacationDays?, unpaidLeave?: [{from, to}], unpaidSalarySince?, severanceFrom?, serviceBonusFrom?, dismissedWithoutJustCause?: {type: indefinite | fixed_term (agreedEnd) | work_or_labor (remainingDays)}, minimumWage?, yearTransportAllowance?}` → items (concept, from, to, days, base, amount, detail) and total in whole pesos. 30-day months; transport allowance in the base of cesantías and prima when salary ≤ 2 SMMLV; unpaid leave subtracted.
+- `colombia_dismissal_compensation {contract, hireDate, endDate, monthlySalary}` → rule, serviceDays, days, amount (art. 64 CST).
+- `colombia_payroll_provisions {monthlySalary, year, averageVariablePay?, integralSalary?}` → monthly severance, severanceInterest, serviceBonus, vacation, total.
+- `colombia_minimum_wage {year}` (2018-2026) → minimumWage, transportAllowance, transportAllowanceLimit, tenMinimumWages, integralSalaryMinimum.
+- `colombia_days360 {start, end}` → inclusive days with 30-day months.
+- `colombia_cufe {kind: cufe|cude, number, issueDate, issueTime HH:mm:ss, subtotal, vat, consumptionTax, icaTax, total, issuerNit, buyerId, environment "1"|"2", key}` → cufe or cude (96 hex), concatenatedWithoutKey. The key is not echoed.
+
 ## Library
 
-`import { holidaysOf, isBusinessDay, addBusinessDays, nitCheckDigit, validateNit, pesosToWords, numberToWords, searchMunicipalities, municipalityByCode, laborRules, classifyShift, payShift } from "colombia-mcp"`.
+`import { holidaysOf, isBusinessDay, addBusinessDays, nitCheckDigit, validateNit, pesosToWords, numberToWords, searchMunicipalities, municipalityByCode, laborRules, classifyShift, payShift, settlement, dismissalCompensation, monthlyProvisions, days360, wageParameters, cufe, cude } from "colombia-mcp"`.
 
 ## Docs
 

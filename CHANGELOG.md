@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Herramientas nuevas: `colombia_settlement` (liquidación del contrato), `colombia_dismissal_compensation` (art. 64 CST), `colombia_payroll_provisions`, `colombia_minimum_wage` (2018 a 2026), `colombia_days360` y `colombia_cufe` (CUFE y CUDE de la DIAN).
+- Las mismas funciones en la librería: `settlement`, `dismissalCompensation`, `monthlyProvisions`, `severance`, `serviceBonus`, `vacationPay`, `days360`, `wageParameters`, `cufe`, `cude`, `softwareSecurityCode`.
+- El servidor reporta la versión correcta (decía 0.1.0).
+
 ## 0.1.1
 
 - Se publica también en el registro oficial de MCP (`io.github.cristianamad0/colombia-mcp`).

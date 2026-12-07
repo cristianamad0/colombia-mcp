@@ -221,7 +221,18 @@ test("monthly provisions and wages", () => {
   assert.throws(() => wageParameters(2027));
 });
 
-test("the server version matches package.json", () => {
-  const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
+test("versions and registry metadata agree", () => {
+  const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string; mcpName: string };
+  const server = JSON.parse(readFileSync(new URL("../../server.json", import.meta.url), "utf8")) as {
+    name: string;
+    version: string;
+    description: string;
+    packages: Array<{ version: string }>;
+  };
   assert.equal(VERSION, pkg.version);
+  assert.equal(server.version, pkg.version);
+  assert.equal(server.packages[0]?.version, pkg.version);
+  assert.equal(server.name, pkg.mcpName);
+  // The MCP Registry rejects longer descriptions.
+  assert.ok(server.description.length <= 100, `server.json description has ${server.description.length} characters`);
 });

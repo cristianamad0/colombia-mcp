@@ -5,6 +5,7 @@
 - Herramientas nuevas: `colombia_settlement` (liquidación del contrato), `colombia_dismissal_compensation` (art. 64 CST), `colombia_payroll_provisions`, `colombia_minimum_wage` (2018 a 2026), `colombia_days360` y `colombia_cufe` (CUFE y CUDE de la DIAN).
 - Las mismas funciones en la librería: `settlement`, `dismissalCompensation`, `monthlyProvisions`, `severance`, `serviceBonus`, `vacationPay`, `days360`, `wageParameters`, `cufe`, `cude`, `softwareSecurityCode`.
 - El servidor reporta la versión correcta (decía 0.1.0).
+- La descripción para el registro de MCP queda en 100 caracteres, el máximo que acepta; una prueba lo vigila. El workflow de publicación se puede repetir sin volver a subir a npm una versión que ya está.
 
 ## 0.1.1
 

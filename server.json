@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.cristianamad0/colombia-mcp",
   "title": "Colombia MCP",
-  "description": "Colombian holidays, business days, NIT, amounts in words, DANE codes, labor pay, settlements and CUFE.",
+  "description": "Colombian holidays, business days, NIT, amounts in words, DANE codes, payroll settlements, CUFE.",
   "repository": {
     "url": "https://github.com/cristianamad0/colombia-mcp",
     "source": "github"

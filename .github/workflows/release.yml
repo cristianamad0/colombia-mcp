@@ -34,7 +34,16 @@ jobs:
       - run: npm ci
       # Build before publishing so npm sees the bin file (dist/src/index.js) when it reads package.json.
       - run: npm run build
-      - run: npm publish --provenance --access public
+      # Skips the upload if this version is already on npm (npm versions are permanent), so a run
+      # that failed later, for example at the MCP Registry, can simply be started again.
+      - name: Publish to npm
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "colombia-mcp@$VERSION" version >/dev/null 2>&1; then
+            echo "colombia-mcp@$VERSION is already on npm; skipping the upload"
+          else
+            npm publish --provenance --access public
+          fi
 
       # Official MCP Registry (registry.modelcontextprotocol.io). GitHub OIDC: no secret needed.
       - name: Install mcp-publisher

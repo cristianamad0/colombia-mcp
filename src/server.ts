@@ -21,9 +21,19 @@ import {
   upcomingHolidays,
   validateNit,
   type MoneyOptions,
+  DIAN_SEARCH_PAGE,
+  concatenateInvoice,
+  cude,
+  cufe,
+  days360,
+  dismissalCompensation,
+  monthlyProvisions,
+  settlement,
+  wageParameters,
+  type Contract,
 } from "./lib/index.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Fecha / date, YYYY-MM-DD");
 const readOnly = { readOnlyHint: true, openWorldHint: false, idempotentHint: true };
@@ -227,6 +237,157 @@ export function createServer(): McpServer {
       const segments = classifyShift(periods, ordinaryHours);
       return json({ segments, pay: payShift(segments, monthlySalary) });
     },
+  );
+
+  const amount = z
+    .union([z.string(), z.number()])
+    .describe('Pesos, at most two decimals, e.g. "1750905" or "1500000.50"');
+  const contract = z
+    .discriminatedUnion("type", [
+      z.object({ type: z.literal("indefinite") }),
+      z.object({ type: z.literal("fixed_term"), agreedEnd: date.describe("Last day of the current agreed term") }),
+      z.object({ type: z.literal("work_or_labor"), remainingDays: z.number().int().min(0).describe("Days the work was still expected to last") }),
+    ])
+    .describe("Kind of contract: indefinite, fixed_term (with agreedEnd) or work_or_labor (with remainingDays)");
+
+  server.registerTool(
+    "colombia_cufe",
+    {
+      title: "CUFE / CUDE de facturación electrónica",
+      description:
+        "Computes the CUFE of a Colombian electronic invoice (SHA-384 with the technical key of the numbering range) or the CUDE of credit/debit notes and other documents (with the software PIN), exactly as the DIAN technical annex. Runs locally; the key is not returned. Use this instead of hashing by hand.",
+      inputSchema: {
+        kind: z.enum(["cufe", "cude"]).describe("cufe for invoices (technical key), cude for notes and other documents (software PIN)"),
+        number: z.string().min(1).max(50).describe("NumFac: document number with prefix"),
+        issueDate: date.describe("FecFac, YYYY-MM-DD"),
+        issueTime: z.string().regex(/^\d{2}:\d{2}:\d{2}$/).describe("HorFac in Colombian time, HH:mm:ss"),
+        subtotal: amount.describe("ValFac: value before taxes"),
+        vat: amount.describe("IVA, tax 01"),
+        consumptionTax: amount.describe("INC, tax 04"),
+        icaTax: amount.describe("ICA, tax 03"),
+        total: amount.describe("ValTot: total to pay"),
+        issuerNit: z.string().regex(/^\d+$/).describe("NIT of the issuer, digits only, without check digit"),
+        buyerId: z.string().min(1).max(30).describe("Buyer identification without check digit"),
+        environment: z.enum(["1", "2"]).describe("1 = production, 2 = testing"),
+        key: z.string().min(1).max(200).describe("Technical key (cufe) or software PIN (cude)"),
+      },
+      annotations: readOnly,
+    },
+    async ({ kind, key, ...data }) => {
+      const hash = kind === "cufe" ? cufe(data, key) : cude(data, key);
+      return json({
+        [kind]: hash,
+        concatenatedWithoutKey: concatenateInvoice(data, "<clave>"),
+        checkAt: DIAN_SEARCH_PAGE,
+      });
+    },
+  );
+
+  server.registerTool(
+    "colombia_settlement",
+    {
+      title: "Liquidación del contrato de trabajo",
+      description:
+        "Final settlement of a Colombian employment contract: unpaid salary and transport allowance, cesantías, interest on cesantías (12%), prima de servicios, vacations not taken and, if dismissed without just cause, the compensation of art. 64 CST. Uses 30-day months, the minimum wage and transport allowance of the end year (2018-2026 known), subtracts unpaid leave, and explains each formula. Amounts in whole pesos. Not legal advice.",
+      inputSchema: {
+        hireDate: date.describe("First day of work"),
+        endDate: date.describe("Last day of work"),
+        monthlySalary: amount.describe("Fixed monthly salary at the end, without transport allowance"),
+        averageVariablePay: amount.optional().describe("Monthly average of overtime, surcharges and commissions (cesantías, prima, compensation)"),
+        averageVariablePayForVacation: amount.optional().describe("Variable pay that counts for vacations (art. 192 CST excludes overtime and rest-day work)"),
+        integralSalary: z.boolean().optional().describe("Integral salary (at least 13 minimum wages): no cesantías, interest, prima or transport allowance"),
+        transportAllowance: amount.optional().describe("Override the monthly transport allowance, e.g. 0 or the connectivity allowance"),
+        vacationDaysTaken: amount.optional().describe("Business days of vacation taken during the whole contract"),
+        pendingVacationDays: amount.optional().describe("Pending business days of vacation, instead of vacationDaysTaken"),
+        unpaidLeave: z.array(z.object({ from: date, to: date })).max(50).optional().describe("Unpaid leave or suspensions"),
+        unpaidSalarySince: date.optional().describe("First day of salary not yet paid"),
+        severanceFrom: date.optional().describe("First day of cesantías not liquidated, if not 1 January"),
+        serviceBonusFrom: date.optional().describe("First day of prima not paid, if not the start of the semester"),
+        dismissedWithoutJustCause: contract.optional(),
+        minimumWage: z.number().positive().optional().describe("Minimum wage of the end year, for years the tool does not know"),
+        yearTransportAllowance: z.number().min(0).optional().describe("Transport allowance of the end year, with minimumWage"),
+      },
+      annotations: readOnly,
+    },
+    async ({ minimumWage, yearTransportAllowance, dismissedWithoutJustCause, ...rest }) =>
+      json(
+        settlement({
+          ...rest,
+          dismissedWithoutJustCause: dismissedWithoutJustCause as Contract | undefined,
+          wages:
+            minimumWage !== undefined
+              ? { minimumWage, transportAllowance: yearTransportAllowance ?? 0 }
+              : undefined,
+        }),
+      ),
+  );
+
+  server.registerTool(
+    "colombia_dismissal_compensation",
+    {
+      title: "Indemnización por despido sin justa causa",
+      description:
+        "Compensation for dismissal without just cause in Colombia (art. 64 CST, Ley 789 de 2002; unchanged by Ley 2466 de 2025). Indefinite: under 10 minimum wages 30 days + 20 per extra year; 10 or more 20 + 15; hired by 1992-12-27 45 + 40. Fixed term: the time left. Work or labor: time left, at least 15 days. Not legal advice.",
+      inputSchema: {
+        contract,
+        hireDate: date,
+        endDate: date,
+        monthlySalary: amount.describe("Monthly salary at the end with average variable pay, without transport allowance"),
+      },
+      annotations: readOnly,
+    },
+    async ({ contract: c, hireDate, endDate, monthlySalary }) =>
+      json(dismissalCompensation(c as Contract, hireDate, endDate, monthlySalary)),
+  );
+
+  server.registerTool(
+    "colombia_payroll_provisions",
+    {
+      title: "Provisiones mensuales de prestaciones",
+      description:
+        "What a Colombian employer sets aside each month for one worker: cesantías 8.33%, interest 1%, prima 8.33% (base with transport allowance if salary <= 2 minimum wages) and vacations 4.17% of the salary.",
+      inputSchema: {
+        monthlySalary: amount,
+        year: z.number().int().min(2018).max(2100).describe("Year, to decide the transport allowance"),
+        averageVariablePay: amount.optional(),
+        integralSalary: z.boolean().optional(),
+      },
+      annotations: readOnly,
+    },
+    async ({ monthlySalary, year, averageVariablePay, integralSalary }) =>
+      json(monthlyProvisions(monthlySalary, { year, averageVariablePay, integralSalary })),
+  );
+
+  server.registerTool(
+    "colombia_minimum_wage",
+    {
+      title: "Salario mínimo y auxilio de transporte",
+      description:
+        "Colombian monthly minimum wage (SMMLV) and transport allowance of a year (2018-2026), with the limits that depend on them: transport allowance up to 2 SMMLV, 10 SMMLV for dismissal compensation, 13 SMMLV for integral salary.",
+      inputSchema: { year: z.number().int().min(2018).max(2100) },
+      annotations: readOnly,
+    },
+    async ({ year }) => {
+      const w = wageParameters(year);
+      return json({
+        ...w,
+        transportAllowanceLimit: w.minimumWage * 2,
+        tenMinimumWages: w.minimumWage * 10,
+        integralSalaryMinimum: w.minimumWage * 13,
+      });
+    },
+  );
+
+  server.registerTool(
+    "colombia_days360",
+    {
+      title: "Días con meses de 30",
+      description:
+        "Days between two dates, both included, the way Colombian payroll counts them: every month has 30 days (day 31 does not count, a whole February is 30).",
+      inputSchema: { start: date, end: date },
+      annotations: readOnly,
+    },
+    async ({ start, end }) => json({ start, end, days: days360(start, end) }),
   );
 
   return server;

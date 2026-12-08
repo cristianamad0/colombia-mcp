@@ -22,6 +22,7 @@ Así la respuesta es correcta y además más barata: una llamada a una herramien
 | `colombia_settlement` | Liquidación del contrato: salario pendiente, cesantías, intereses, prima, vacaciones e indemnización, con la fórmula de cada línea. |
 | `colombia_dismissal_compensation` | Indemnización por despido sin justa causa (art. 64 CST) para contrato indefinido, fijo u obra o labor. |
 | `colombia_payroll_provisions` | Provisiones mensuales de cesantías, intereses, prima y vacaciones. |
+| `colombia_contributions` | Aportes del mes en la PILA (salud, pensión, Fondo de Solidaridad, ARL, caja, ICBF y SENA), separados entre trabajador y empleador. |
 | `colombia_minimum_wage` | Salario mínimo y auxilio de transporte de un año (2018 a 2026) y sus topes. |
 | `colombia_days360` | Días entre dos fechas con meses de 30, como en la nómina. |
 | `colombia_cufe` | CUFE o CUDE de un documento electrónico, igual al anexo técnico de la DIAN. No devuelve la clave. |
@@ -66,6 +67,7 @@ Cualquier cliente MCP que use stdio: el comando es `npx -y colombia-mcp`.
 - "¿Cuánto se paga a alguien con salario mínimo que trabajó el domingo 2 de agosto de 2026 de 1 p. m. a 10 p. m.?"
 - "Liquida a una persona con salario de $2.500.000 que entró el 3 de febrero de 2025 y la despidieron sin justa causa el 15 de septiembre de 2026."
 - "¿Cuánto debo provisionar al mes por un trabajador con salario mínimo?"
+- "¿Cuánto pago de seguridad social en septiembre por un empleado de $3.000.000, riesgo I, si mi empresa está exonerada?"
 - "Calcula el CUFE de esta factura" (con los datos del XML y la clave técnica).
 
 ## También como librería
@@ -97,4 +99,4 @@ Las mismas reglas existen como librerías Java sin dependencias: [festivos-colom
 
 ## English
 
-MCP server with Colombian tools for AI assistants: public holidays, business days, NIT check digit, peso amounts in Spanish words, DANE municipalities and labor surcharges by date. All tools are read-only and work offline. Install with `npx -y colombia-mcp`.
+MCP server with Colombian tools for AI assistants: public holidays, business days, NIT check digit, peso amounts in Spanish words, DANE municipalities, labor surcharges by date, employment settlements, monthly social security contributions (PILA) and the DIAN CUFE. All tools are read-only and work offline. Install with `npx -y colombia-mcp`.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Herramienta nueva `colombia_contributions`: aportes del mes a seguridad social y parafiscales, como van en la PILA. Salud, pensión, Fondo de Solidaridad Pensional, ARL por clase de riesgo, caja de compensación, ICBF y SENA, separados entre trabajador y empleador.
+- IBC con la regla del 40 % de la Ley 1393 de 2010, mínimo de un salario mínimo proporcional a los días, tope de 25 SMMLV y 70 % del salario integral. Exoneración del art. 114-1 del Estatuto Tributario y pensionados.
+- Redondeo de la PILA: el IBC al peso superior y cada aporte al múltiplo de 100 superior. Mismas reglas y mismos resultados que `Contributions` de prestaciones-colombia 0.2.0.
+- En la librería: `contributions`. Rechaza periodos desde abril de 2027, cuando la Ley 2381 de 2024 cambia el Fondo de Solidaridad.
+
 ## 0.2.0
 
 - Herramientas nuevas: `colombia_settlement` (liquidación del contrato), `colombia_dismissal_compensation` (art. 64 CST), `colombia_payroll_provisions`, `colombia_minimum_wage` (2018 a 2026), `colombia_days360` y `colombia_cufe` (CUFE y CUDE de la DIAN).

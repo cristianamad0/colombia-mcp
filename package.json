@@ -1,6 +1,6 @@
 {
   "name": "colombia-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "mcpName": "io.github.cristianamad0/colombia-mcp",
   "description": "MCP server with Colombian developer tools: public holidays, business days, NIT check digit, amounts in words, DANE municipalities, labor surcharges, social benefits and final settlement, and the DIAN CUFE.",
   "keywords": [
@@ -52,7 +52,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/test/lib.test.js dist/test/prestaciones.test.js dist/test/server.test.js",
+    "test": "npm run build && node --test dist/test/lib.test.js dist/test/prestaciones.test.js dist/test/aportes.test.js dist/test/server.test.js",
     "prepublishOnly": "npm test"
   },
   "dependencies": {

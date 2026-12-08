@@ -6,3 +6,4 @@ export * from "./surcharges.js";
 export * from "./wages.js";
 export * from "./cufe.js";
 export * from "./prestaciones.js";
+export * from "./aportes.js";

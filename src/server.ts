@@ -31,9 +31,10 @@ import {
   settlement,
   wageParameters,
   type Contract,
+  contributions,
 } from "./lib/index.js";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Fecha / date, YYYY-MM-DD");
 const readOnly = { readOnlyHint: true, openWorldHint: false, idempotentHint: true };
@@ -356,6 +357,38 @@ export function createServer(): McpServer {
     },
     async ({ monthlySalary, year, averageVariablePay, integralSalary }) =>
       json(monthlyProvisions(monthlySalary, { year, averageVariablePay, integralSalary })),
+  );
+
+  server.registerTool(
+    "colombia_contributions",
+    {
+      title: "Aportes a seguridad social y parafiscales (PILA)",
+      description:
+        "Monthly Colombian social security and payroll contributions of one worker, as filed in PILA, split between worker and employer: health 12.5% (8.5 employer, 4 worker), pension 16% (12/4), solidarity fund 1-2% from 4 minimum wages (worker), ARL by risk class, family compensation fund 4%, ICBF 3% and SENA 2%. IBC with the Ley 1393 40% rule, floor of one minimum wage for the days, cap of 25 minimum wages, 70% for integral salary. Art. 114-1 ET exemption. Rules up to March 2027.",
+      inputSchema: {
+        monthlySalary: amount,
+        year: z.number().int().min(2018).max(2100),
+        month: z.number().int().min(1).max(12),
+        days: z.number().int().min(1).max(30).optional().describe("Days paid in the month, 1 to 30 (default 30)"),
+        variablePay: amount.optional().describe("Overtime, surcharges and commissions paid this month"),
+        nonSalaryPayments: amount
+          .optional()
+          .describe("Payments agreed as non-salary that pay for the work; what exceeds 40% of total pay goes into the IBC"),
+        integralSalary: z.boolean().optional(),
+        riskClass: z.enum(["I", "II", "III", "IV", "V"]).optional().describe("ARL risk class (default I)"),
+        occupationalRiskRate: z
+          .union([z.number(), z.string()])
+          .optional()
+          .describe("ARL rate actually paid, as a percentage, if not the initial rate of the class"),
+        exemptEmployer: z
+          .boolean()
+          .optional()
+          .describe("Employer exempted by art. 114-1 ET: no employer health, ICBF or SENA for workers under 10 minimum wages"),
+        pensioner: z.boolean().optional().describe("Worker already pensioned: no pension or solidarity fund"),
+      },
+      annotations: readOnly,
+    },
+    async (input) => json(contributions(input)),
   );
 
   server.registerTool(

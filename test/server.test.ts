@@ -24,6 +24,7 @@ test("lists every tool as read-only", async () => {
     "colombia_add_business_days",
     "colombia_amount_in_words",
     "colombia_business_days_between",
+    "colombia_contributions",
     "colombia_cufe",
     "colombia_days360",
     "colombia_departments",
@@ -118,6 +119,17 @@ test("calls tools end to end", async () => {
     ),
   );
   assert.equal(liquidacion.total, 5_970_010);
+
+  const aportes = JSON.parse(
+    text(
+      await client.callTool({
+        name: "colombia_contributions",
+        arguments: { monthlySalary: 1750905, year: 2026, month: 9, exemptEmployer: true },
+      }),
+    ),
+  );
+  assert.equal(aportes.total, 429_600);
+  assert.equal(aportes.worker, 140_072);
 
   const wage = JSON.parse(text(await client.callTool({ name: "colombia_minimum_wage", arguments: { year: 2026 } })));
   assert.equal(wage.transportAllowance, 249_095);

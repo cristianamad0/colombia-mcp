@@ -1,6 +1,6 @@
 # colombia-mcp
 
-[![CI](https://github.com/cristianamad0/colombia-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/colombia-mcp/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/colombia-mcp)](https://www.npmjs.com/package/colombia-mcp) [![colombia-mcp en Glama](https://glama.ai/mcp/servers/cristianamad0/colombia-mcp/badges/score.svg)](https://glama.ai/mcp/servers/cristianamad0/colombia-mcp)
+[![CI](https://github.com/cristianamad0/colombia-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/colombia-mcp/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/colombia-mcp)](https://www.npmjs.com/package/colombia-mcp) [![colombia-mcp en Glama](https://glama.ai/mcp/servers/cristianamad0/colombia-mcp/badges/score.svg)](https://glama.ai/mcp/servers/cristianamad0/colombia-mcp) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18328/badge)](https://www.bestpractices.dev/projects/18328)
 
 Servidor **MCP** (Model Context Protocol) con herramientas para Colombia. Sirve para que Claude u otro asistente de IA **consulte un dato exacto en vez de calcularlo de memoria**: festivos, días hábiles, dígito de verificación del NIT, valores en letras, municipios del DANE, recargos laborales, prestaciones sociales, liquidaciones y el CUFE de la factura electrónica.
 
@@ -89,6 +89,12 @@ Las mismas reglas existen como librerías Java sin dependencias: [festivos-colom
 - Los cálculos laborales no son asesoría legal.
 - El CUFE solo prueba que los datos no cambiaron; la factura es válida cuando la DIAN la valida. La clave técnica se usa en tu equipo y no sale en la respuesta.
 - Un DV de NIT correcto no prueba que el NIT exista en el RUT.
+
+## Seguridad
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/colombia-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/colombia-mcp)
+
+[CodeQL](https://codeql.github.com) revisa el código y los workflows en cada pull request y cada semana, y [OpenSSF Scorecard](https://scorecard.dev) revisa las prácticas del repositorio. Las acciones de GitHub están fijadas por SHA y Dependabot las mantiene al día. Para reportar una vulnerabilidad, mira [SECURITY.md](SECURITY.md).
 
 ## Licencias
 

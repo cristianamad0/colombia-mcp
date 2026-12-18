@@ -52,7 +52,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/test/lib.test.js dist/test/prestaciones.test.js dist/test/aportes.test.js dist/test/server.test.js",
+    "test": "npm run build && node --test dist/test/lib.test.js dist/test/prestaciones.test.js dist/test/aportes.test.js dist/test/server.test.js dist/test/propiedades.test.js",
+    "cobertura": "npm run build && node --test --experimental-test-coverage --test-coverage-include=dist/src/** --test-coverage-lines=97 --test-coverage-branches=86 dist/test/lib.test.js dist/test/prestaciones.test.js dist/test/aportes.test.js dist/test/server.test.js dist/test/propiedades.test.js",
     "prepublishOnly": "npm test"
   },
   "dependencies": {

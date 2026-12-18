@@ -90,6 +90,23 @@ Las mismas reglas existen como librerías Java sin dependencias: [festivos-colom
 - El CUFE solo prueba que los datos no cambiaron; la factura es válida cuando la DIAN la valida. La clave técnica se usa en tu equipo y no sale en la respuesta.
 - Un DV de NIT correcto no prueba que el NIT exista en el RUT.
 
+## Promesas y cómo se comprueban
+
+Solo aparece aquí lo que una prueba o el build revisa. Las pruebas de propiedades (`test/propiedades.test.ts`) generan miles de casos al azar con una semilla fija, así que si una falla, el mensaje trae el caso y se repite igual.
+
+| Promesa | Cómo se comprueba |
+| --- | --- |
+| El DV del NIT es el del algoritmo de la DIAN, y solo el correcto se acepta | Se compara con una implementación escrita aparte en la prueba, en 20.000 NIT al azar de 1 a 15 dígitos. |
+| Validar un NIT con texto cualquiera nunca lanza error | 20.000 textos al azar con dígitos, puntos, guiones, letras y espacios. |
+| Cada año tiene 18 festivos, y 19 desde 2026; salen ordenados y los trasladables caen en lunes | 3.000 años al azar entre 1984 y 2200, con la Pascua revisada en domingo entre el 22 de marzo y el 25 de abril. |
+| Sumar N días hábiles cae en un día hábil, y contar entre las dos fechas da N | 2.000 fechas y cantidades al azar, también hacia atrás. |
+| Lo que escribe en palabras se lee de vuelta al mismo número | Un lector escrito aparte en la prueba, en 20.000 números al azar de hasta 18 cifras, también negativos. |
+| Funciona en Node 20, 22 y 24 | CI compila y corre todas las pruebas en las tres versiones en cada cambio. |
+| La cobertura no baja | `npm run cobertura` falla si las pruebas cubren menos del 97 % de las líneas o del 86 % de las ramas de `dist/src`; CI lo corre con Node 24. |
+| Los casos conocidos dan el resultado esperado | Pruebas de ejemplo de la librería y del servidor MCP con valores escritos a mano. |
+
+No cubren: `src/index.ts`, que solo conecta el servidor por stdio, no lo cargan las pruebas, así que no entra en la cifra de cobertura. Las herramientas son puertos de las librerías de Java; las pruebas no comparan las dos versiones entre sí.
+
 ## Seguridad
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/colombia-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/colombia-mcp)
@@ -106,3 +123,5 @@ Las mismas reglas existen como librerías Java sin dependencias: [festivos-colom
 ## English
 
 MCP server with Colombian tools for AI assistants: public holidays, business days, NIT check digit, peso amounts in Spanish words, DANE municipalities, labor surcharges by date, employment settlements, monthly social security contributions (PILA) and the DIAN CUFE. All tools are read-only and work offline. Install with `npx -y colombia-mcp`.
+
+What is tested: property-based tests over thousands of random inputs (fixed seed, so any failure can be replayed), plus example tests; CI on Node 20, 22 and 24; `npm run cobertura` fails if line coverage drops below 97 % or branch coverage below 86 %. Details in the Spanish table above.

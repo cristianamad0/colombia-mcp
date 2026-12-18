@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- Pruebas de propiedades con miles de casos al azar y semilla fija, piso de cobertura que hace fallar el build si baja, y una tabla de promesas y cómo se comprueban en el README. No cambia el código publicado.
+
 ## 0.3.0
 
 - Herramienta nueva `colombia_contributions`: aportes del mes a seguridad social y parafiscales, como van en la PILA. Salud, pensión, Fondo de Solidaridad Pensional, ARL por clase de riesgo, caja de compensación, ICBF y SENA, separados entre trabajador y empleador.

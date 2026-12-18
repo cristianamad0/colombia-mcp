@@ -22,3 +22,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Mide la cobertura y falla si baja del piso (los umbrales necesitan Node 22.8 o más).
+      - name: Cobertura
+        if: matrix.node == '24'
+        run: npm run cobertura
